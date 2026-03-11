@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Bug Reports</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f0f13;
+            color: #e0e0e6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #8888a0;
+            font-size: 0.95rem;
+        }
+
+        .form-card {
+            background: #1a1a24;
+            border: 1px solid #2a2a3a;
+            border-radius: 16px;
+            padding: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #a0a0b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        label .required {
+            color: #ff6b6b;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: #12121a;
+            border: 1px solid #2a2a3a;
+            border-radius: 10px;
+            color: #e0e0e6;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #6c5ce7;
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.15);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238888a0' d='M1.41 0L6 4.58 10.59 0 12 1.41l-6 6-6-6z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+        }
+
+        .type-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .type-pill {
+            position: relative;
+        }
+
+        .type-pill input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .type-pill label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: #12121a;
+            border: 1px solid #2a2a3a;
+            border-radius: 100px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #a0a0b8;
+            text-transform: none;
+            letter-spacing: normal;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .type-pill input:checked + label {
+            border-color: #6c5ce7;
+            background: rgba(108, 92, 231, 0.12);
+            color: #b8a9ff;
+        }
+
+        .type-pill label:hover {
+            border-color: #3a3a50;
+        }
+
+        .pill-icon {
+            font-size: 1rem;
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .file-upload {
+            position: relative;
+            border: 2px dashed #2a2a3a;
+            border-radius: 10px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .file-upload:hover {
+            border-color: #3a3a50;
+            background: rgba(108, 92, 231, 0.03);
+        }
+
+        .file-upload input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-upload-icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .file-upload-text {
+            color: #8888a0;
+            font-size: 0.85rem;
+        }
+
+        .file-upload-text span {
+            color: #6c5ce7;
+            font-weight: 600;
+        }
+
+        .file-disclaimer {
+            background: rgba(255, 170, 50, 0.08);
+            border: 1px solid rgba(255, 170, 50, 0.25);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.82rem;
+            color: #d4a853;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .file-list {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: #12121a;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .file-item button {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0 4px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #6c5ce7;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .submit-btn:hover {
+            background: #5a4bd6;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .submit-btn:disabled {
+            background: #3a3a50;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success {
+            background: #1a3a2a;
+            border: 1px solid #2a5a3a;
+            color: #4ade80;
+        }
+
+        .toast.error {
+            background: #3a1a1a;
+            border: 1px solid #5a2a2a;
+            color: #ff6b6b;
+        }
+
+        @media (max-width: 500px) {
+            .container { padding: 24px 16px; }
+            .form-card { padding: 24px 20px; }
+            .row-2 { grid-template-columns: 1fr; }
+            .header h1 { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Bug Report</h1>
+            <p>Help us improve the server — report issues, suggest features, or flag exploits.</p>
+        </div>
+
+        <form class="form-card" id="reportForm">
+            <!-- Report Type -->
+            <div class="form-group">
+                <label>Report Type <span class="required">*</span></label>
+                <div class="type-pills">
+                    <div class="type-pill">
+                        <input type="radio" name="type" id="type-bug" value="bug" checked>
+                        <label for="type-bug"><span class="pill-icon">🐛</span> Bug</label>
+                    </div>
+                    <div class="type-pill">
+                        <input type="radio" name="type" id="type-crash" value="crash">
+                        <label for="type-crash"><span class="pill-icon">💥</span> Crash</label>
+                    </div>
+                    <div class="type-pill">
+                        <input type="radio" name="type" id="type-exploit" value="exploit">
+                        <label for="type-exploit"><span class="pill-icon">⚠️</span> Exploit</label>
+                    </div>
+                    <div class="type-pill">
+                        <input type="radio" name="type" id="type-hacking" value="hacking">
+                        <label for="type-hacking"><span class="pill-icon">🚫</span> Hacking</label>
+                    </div>
+                    <div class="type-pill">
+                        <input type="radio" name="type" id="type-suggestion" value="suggestion">
+                        <label for="type-suggestion"><span class="pill-icon">💡</span> Suggestion</label>
+                    </div>
+                    <div class="type-pill">
+                        <input type="radio" name="type" id="type-other" value="other">
+                        <label for="type-other"><span class="pill-icon">📝</span> Other</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Title -->
+            <div class="form-group">
+                <label for="title">Title <span class="required">*</span></label>
+                <input type="text" id="title" placeholder="Brief summary of the issue" required>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+                <label for="description">Description <span class="required">*</span></label>
+                <textarea id="description" placeholder="What happened? Steps to reproduce? Expected vs actual behavior..." required></textarea>
+            </div>
+
+            <!-- Priority + Rank -->
+            <div class="form-group row-2">
+                <div>
+                    <label for="priority">Priority</label>
+                    <select id="priority">
+                        <option value="low">🟢 Low</option>
+                        <option value="normal" selected>🟡 Normal</option>
+                        <option value="high">🟠 High</option>
+                        <option value="urgent">🔴 Urgent</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="rank">Rank</label>
+                    <input type="text" id="rank" placeholder="e.g. Member, VIP, Admin">
+                </div>
+            </div>
+
+            <!-- World + MC Version -->
+            <div class="form-group row-2">
+                <div>
+                    <label for="world">World</label>
+                    <input type="text" id="world" placeholder="e.g. world, world_nether, plots">
+                </div>
+                <div>
+                    <label for="mcversion">Minecraft Version</label>
+                    <input type="text" id="mcversion" placeholder="e.g. 1.21.1">
+                </div>
+            </div>
+
+            <!-- IGN + Discord -->
+            <div class="form-group row-2">
+                <div>
+                    <label for="ign">Minecraft IGN</label>
+                    <input type="text" id="ign" placeholder="Your username">
+                </div>
+                <div>
+                    <label for="discord">Discord</label>
+                    <input type="text" id="discord" placeholder="user#0000">
+                </div>
+            </div>
+
+            <!-- Screenshots -->
+            <div class="form-group">
+                <label>Screenshots / Evidence</label>
+                <div class="file-disclaimer">
+                    ⚠️ <strong>Do not upload files containing personal information</strong> (real names, addresses, passwords, etc.). Uploaded files may be reviewed by server staff. Only include screenshots, videos, or logs relevant to your report.
+                </div>
+                <div class="file-upload" id="fileUpload">
+                    <input type="file" id="fileInput" multiple accept="image/*,video/*,.log,.txt">
+                    <div class="file-upload-icon">📎</div>
+                    <div class="file-upload-text">
+                        Drop files here or <span>browse</span>
+                        <br><small>Images, videos, or log files</small>
+                    </div>
+                </div>
+                <div class="file-list" id="fileList"></div>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="submit-btn" id="submitBtn">Submit Report</button>
+        </form>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API_URL = '/api/submit';
+        let selectedFiles = [];
+
+        // File handling
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+
+        fileInput.addEventListener('change', (e) => {
+            for (const file of e.target.files) {
+                selectedFiles.push(file);
+            }
+            renderFiles();
+            fileInput.value = '';
+        });
+
+        function renderFiles() {
+            fileList.innerHTML = selectedFiles.map((f, i) => `
+                <div class="file-item">
+                    <span>📄 ${f.name} (${(f.size / 1024).toFixed(1)}KB)</span>
+                    <button type="button" onclick="removeFile(${i})">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function removeFile(i) {
+            selectedFiles.splice(i, 1);
+            renderFiles();
+        }
+
+        // Toast
+        function showToast(msg, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => toast.classList.remove('show'), 4000);
+        }
+
+        // Submit
+        document.getElementById('reportForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Submitting...';
+
+            const data = {
+                type: document.querySelector('input[name="type"]:checked').value,
+                title: document.getElementById('title').value.trim(),
+                description: document.getElementById('description').value.trim(),
+                priority: document.getElementById('priority').value,
+                rank: document.getElementById('rank').value.trim(),
+                world: document.getElementById('world').value.trim(),
+                mcversion: document.getElementById('mcversion').value.trim(),
+                ign: document.getElementById('ign').value.trim(),
+                discord: document.getElementById('discord').value.trim()
+            };
+
+            try {
+                const formData = new FormData();
+                formData.append('data', JSON.stringify(data));
+                for (const file of selectedFiles) {
+                    formData.append('files', file, file.name);
+                }
+
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!res.ok) throw new Error('Server error');
+
+                showToast('✅ Report submitted! Thanks for helping.', 'success');
+                document.getElementById('reportForm').reset();
+                selectedFiles = [];
+                renderFiles();
+            } catch (err) {
+                showToast('❌ Failed to submit. Please try again.', 'error');
+            }
+
+            btn.disabled = false;
+            btn.textContent = 'Submit Report';
+        });
+    </script>
+</body>
+</html>
