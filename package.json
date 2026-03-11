@@ -2,5 +2,8 @@
     "name": "mc-bug-reports",
     "version": "1.0.0",
     "private": true,
-    "type": "module"
+    "type": "module",
+    "dependencies": {
+        "@vercel/analytics": "^1.4.0"
+    }
 }
