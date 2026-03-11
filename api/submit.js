@@ -85,6 +85,7 @@ export default async function handler(req, res) {
 
     const TOKEN = process.env.CLICKUP_API_TOKEN;
     const LIST_ID = process.env.CLICKUP_LIST_ID;
+    const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY;
 
     if (!TOKEN || !LIST_ID) {
         return res.status(500).json({ error: 'Server not configured' });
@@ -99,6 +100,24 @@ export default async function handler(req, res) {
         const dataPart = parts.find(p => p.name === 'data');
         if (!dataPart) throw new Error('No report data found');
         const data = JSON.parse(dataPart.data.toString());
+
+        // Verify Turnstile token
+        if (TURNSTILE_SECRET && data.turnstileToken) {
+            const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    secret: TURNSTILE_SECRET,
+                    response: data.turnstileToken
+                })
+            });
+            const verify = await verifyRes.json();
+            if (!verify.success) {
+                return res.status(403).json({ error: 'Verification failed. Please try again.' });
+            }
+        } else if (TURNSTILE_SECRET) {
+            return res.status(403).json({ error: 'Verification required.' });
+        }
 
         const typeEmoji = { bug: '🐛', crash: '💥', exploit: '⚠️', hacking: '🚫', suggestion: '💡', other: '📝' };
         const emoji = typeEmoji[data.type] || '📝';

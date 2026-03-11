@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Server Bug Reports</title>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -397,6 +398,11 @@
                 <div class="file-list" id="fileList"></div>
             </div>
 
+            <!-- Turnstile -->
+            <div class="form-group">
+                <div class="cf-turnstile" data-sitekey="0x4AAAAAACpFG6eYS2kJpXLT" data-theme="dark"></div>
+            </div>
+
             <!-- Submit -->
             <button type="submit" class="submit-btn" id="submitBtn">Submit Report</button>
         </form>
@@ -449,6 +455,14 @@
             btn.disabled = true;
             btn.textContent = 'Submitting...';
 
+            const turnstileToken = document.querySelector('[name="cf-turnstile-response"]')?.value;
+            if (!turnstileToken) {
+                showToast('❌ Please complete the verification check.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Submit Report';
+                return;
+            }
+
             const data = {
                 type: document.querySelector('input[name="type"]:checked').value,
                 title: document.getElementById('title').value.trim(),
@@ -458,7 +472,8 @@
                 world: document.getElementById('world').value.trim(),
                 mcversion: document.getElementById('mcversion').value.trim(),
                 ign: document.getElementById('ign').value.trim(),
-                discord: document.getElementById('discord').value.trim()
+                discord: document.getElementById('discord').value.trim(),
+                turnstileToken
             };
 
             try {
